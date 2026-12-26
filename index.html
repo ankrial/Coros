@@ -172,6 +172,9 @@ nav button:not(.on){background:var(--bb);color:var(--t)}
 .chip{background:color-mix(in srgb,var(--k) 13%,var(--c));border-color:color-mix(in srgb,var(--k) 50%,var(--c))}
 .chip.on{background:color-mix(in srgb,var(--k) 34%,var(--c));border-color:var(--k);box-shadow:inset 0 0 0 1px var(--k)}
 #sh .chip{--k:var(--p)}
+.rol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--b)}.rol>b{flex:1 0 100%;font-size:14px}.rol select{width:auto;padding:5px 8px}
+.etq{display:inline-flex;align-items:center;gap:4px;background:var(--bb);border:1px solid var(--bd);border-radius:99px;padding:2px 4px 2px 12px}.etq button{border:0;background:none;padding:3px 9px;color:var(--no)}
+.inv{display:flex;gap:6px;flex:1 0 100%}.inv input{flex:1;min-width:0}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5b5bd6"></head><body>
 <header><div class="top"><h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--p);flex:none" aria-hidden="true" id="isvg"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><img id="alogo" alt="" hidden><span class="marca"><b id="anom">Maestro de Coros</b><small id="ver"></small></span></h1>
 <button id="bt" class="hq" aria-label="Cambiar tema" title="Cambiar tema"></button><button id="bi">Importar</button><button id="be" title="Descarga datos.js para reemplazar el de tu carpeta">Exportar</button></div>
@@ -356,7 +359,7 @@ const impFile=f=>{if(!f)return;const rd=new FileReader();rd.onload=()=>{let o;
  $('#im').onclick=()=>{for(const k in S){const L=D.s[k],M=new Map(L.map(r=>[r.id,r]));
    for(const r of o.s[k]||[]){if((D.del[r.id]||0)>=r.m)continue;const x=M.get(r.id);if(!x)L.push(r);else if(r.m>x.m)Object.assign(x,r)}}
   for(const id in o.del||{}){const t=o.del[id];D.del[id]=Math.max(D.del[id]||0,t);for(const k in S){const i=D.s[k].findIndex(r=>r.id===id&&r.m<=t);if(i>=0)D.s[k].splice(i,1)}}
-  (o.hist||[]).forEach(e=>{if(!D.hist.some(x=>x.id===e.id))D.hist.push(e)});combinaCant(o.cant);if(!Object.keys(D.meta.eq||{}).length&&o.meta&&o.meta.eq)D.meta.eq=limpiaEq(o.meta.eq);
+  (o.hist||[]).forEach(e=>{if(!D.hist.some(x=>x.id===e.id))D.hist.push(e)});combinaCant(o.cant);combinaMiem(o.miem,o.meta);if(!Object.keys(D.meta.eq||{}).length&&o.meta&&o.meta.eq)D.meta.eq=limpiaEq(o.meta.eq);
   const om=o.meta||{};['nom','logo'].forEach(k=>{if(om[k]&&!D.meta[k])D.meta[k]=om[k]});if(om.tipos){if((om.tiposM||0)>(D.meta.tiposM||0)){D.meta.tipos=om.tipos;D.meta.tiposM=om.tiposM}else if(!D.meta.tiposM)om.tipos.forEach(t=>{if(!D.meta.tipos.some(x=>tk(x.n)===tk(t.n)))D.meta.tipos.push(t)})}mig(D);(o.meta&&o.meta.partes||[]).forEach(p=>{if(!D.meta.partes.some(x=>x.id===p.id))D.meta.partes.push(p)});if(!D.meta.dia&&o.meta)D.meta.dia=o.meta.dia;save();pintaTipos();closeD();view();toast('Datos combinados');avisar()};
  $('#ir').onclick=()=>{if(!confirm('Se reemplazará toda tu base actual. ¿Continuar?'))return;D=o;delete D.s.ext;D.hist=D.hist||[];mig(D);for(const k in S)D.s[k]=D.s[k]||[];D.del=D.del||{};fixMeta(D);save();pintaTipos();closeD();view();toast('Base reemplazada');avisar()}};
  rd.readAsText(f)};
@@ -365,7 +368,7 @@ $('#fi').onchange=e=>{impFile(e.target.files[0]);e.target.value=''};
 function mig(l){const mv=(r,a,b)=>{if(r&&r[a]!==undefined){if(r[b]===undefined||r[b]==='')r[b]=r[a];delete r[a]}};
  [...(l.s.base||[]),...(l.s.dia||[]),...(l.hist||[]).flatMap(e=>e.recs||[])].forEach(r=>{mv(r,'RITMO1','OBSERVACIONES');mv(r,'RITMO2','RITMO')});
  (l.s.tom||[]).forEach(r=>{const mj=(x,y)=>{if(r[x]===undefined)return;r[y]=r[y]&&r[y]!==r[x]?r[y]+'\n'+r[x]:r[x];delete r[x]};mj('NOTAS REALES','NOTAS');mj('NOTA REAL','NOTAS');if(!r.LINK&&/^https?:\/\//i.test((r.NOTAS||'').trim())){r.LINK=r.NOTAS.trim();delete r.NOTAS}});enlazar(l)}
-function fixMeta(l){l.meta=l.meta||{};if(!Array.isArray(l.cant))l.cant=[];
+function fixMeta(l){l.meta=l.meta||{};if(!Array.isArray(l.cant))l.cant=[];if(!Array.isArray(l.miem))l.miem=[];if(!Array.isArray(l.meta.cargos)){l.meta.cargos=[...CARGOS0];l.meta.cargosM=0}
  if(!Array.isArray(l.meta.tipos)){const T=TP.map((n,i)=>({n,c:TC[i]}));[...Object.values(l.s||{}).flat(),...(l.hist||[]).flatMap(e=>e.recs||[])].forEach(r=>{const t=(r.TIPO||'').trim();if(t&&!T.some(x=>tk(x.n)===tk(t)))T.push({n:t,c:'#667085'})});l.meta.tipos=T;l.meta.tiposM=0}
  if(!l.meta.partes||!l.meta.partes.length)l.meta.partes=[{id:'p1',n:'Antes de las ofrendas'},{id:'p2',n:'Después de las ofrendas'}]}
 function pupRender(a){
@@ -448,7 +451,8 @@ function letraView(id,ed){const enB=D.s.base.find(x=>x.id===id),r=enB||D.s.let.f
 /* ---------- Ayuda, notas de ensayo, herramientas y proyección ---------- */
 const AY={
  tono:['Tono por cantante y cejilla',`<p><b>Tono por cantante:</b> registra en qué tono canta cada persona cada canción («María la canta en D»). Escribe el nombre, elige el tono y pulsa Guardar. Aparece junto a las notas cada vez que abras la canción. No cambia las notas.</p><p><b>Cejilla (capo):</b> para que el guitarrista use posiciones fáciles y la canción suene en el mismo tono. Indica en qué tono suena, elige el traste y verás los acordes que debe formar. Es solo una consulta: no se guarda.</p>`],
- equipo:['Equipo del día',`<p>Anota quién dirige, canta y toca. Se muestra sobre la lista, se guarda con ella en el Historial y se incluye al compartir o usar Enviar lista. Puedes escribir varios nombres separados por comas.</p><p>Al pulsar <b>Limpiar lista</b> también se vacía el equipo.</p>`],
+ equipo:['Equipo del día',`<p>Indica quién dirige, canta y toca. En cada cargo pulsa <b>+ Agregar</b> y elige un miembro, o <b>Invitado…</b> para escribir a alguien que no es del grupo. Quita a alguien con la ✕ de su etiqueta y pulsa <b>Guardar</b>.</p><p>El equipo se guarda con la lista en el Historial y se incluye al compartir o enviar. <b>Limpiar lista</b> también lo vacía.</p>`],
+ miembros:['Miembros y cargos',`<p>En <b>Configuración → Miembros</b> registra a tu grupo con su nombre y uno o varios cargos.</p><ul><li><b>Editar nombre:</b> se actualiza también en el equipo actual y en Tono por cantante, no en el Historial.</li><li><b>Eliminar miembro:</b> no cambia el Historial ni los equipos guardados.</li><li><b>Cargos:</b> agrega, edita o elimina. Al renombrar un cargo se actualiza también en el Historial.</li></ul><p>Van en tu respaldo (Exportar e Importar). Enviar lista comparte el equipo del día, no tu lista de miembros.</p>`],
  dia:['Lista, Notas y Letra',`<p>Estos tres botones eligen qué ver. Cada uno se enciende o se apaga, y la pantalla se reparte entre los encendidos.</p><ul><li><b>Lista:</b> las canciones del día. Sola, ocupa toda la pantalla (útil para dirigir).</li><li><b>Notas:</b> las notas de la canción marcada.</li><li><b>Letra:</b> su letra.</li></ul><p>Sin la lista, cambia de canción con ◀ ▶. Debe quedar al menos uno encendido. La app recuerda tu elección.</p><p><b>▶ Ver:</b> aparece en las canciones con enlace (el suyo o el de la Base) y lo abre en otra pestaña. En un popurri con varios, te deja elegir. Necesita internet.</p>`],
  pads:['Buscar el tono',`<p>Sirve para que el cantante encuentre la nota en la que se siente cómodo <b>antes</b> de transponer.</p><ol><li>Elige la escala: <b>2</b> (grave), <b>3</b> (media) o <b>4</b> (aguda).</li><li>Toca una nota y cántala. Suena hasta que la toques otra vez, elijas otra o pulses <b>Detener</b>.</li><li>Cuando encuentres la cómoda, transpone la canción a ese tono.</li></ol><p>En el parlante del celular la escala 2 se oye suave; con audífonos o parlante externo se oye mejor. Sube también el volumen multimedia del equipo.</p>`],
  env:['Enviar y recibir listas',`<p><b>Para enviar:</b> en Canciones del día pulsa <b>Enviar lista</b> y elige WhatsApp. Si el menú no aparece, pulsa <b>Guardar archivo</b> y adjunta en WhatsApp el archivo <b>lista-….txt</b> como documento.</p><p><b>Para recibir:</b> descarga el archivo, abre la app, pulsa <b>Importar</b> y elígelo.</p><ul><li>Reemplaza tu lista del día; la anterior queda en el Historial.</li><li>No modifica las canciones que ya tienes en tu Base. Puedes elegir agregar las que te faltan, con su letra y sus tipos.</li><li>No se sincroniza: si la lista cambia, hay que enviarla otra vez.</li></ul>`],
@@ -497,7 +501,7 @@ try{ponColor(localStorage.getItem('coros_color'))}catch(e){}
 const lee=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)))}catch(e){return d}},graba=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=lee('coros_cfg',{mas:true,rev:true,resp:'sem',fecha:'',solo:true});
 let RS=lee(RK,{ult:0,desde:0,hash:'',snooze:''});if(!RS.desde){RS.desde=Date.now();graba(RK,RS)}
-const huella=()=>{const t=JSON.stringify([D.s,D.meta,D.hist,D.del,D.cant]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h},
+const huella=()=>{const t=JSON.stringify([D.s,D.meta,D.hist,D.del,D.cant,D.miem]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h},
  dia=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},
  dias=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 function marcarResp(){if(PRUEBA)return;RS.ult=Date.now();RS.hash=huella();RS.snooze='';graba(RK,RS);if(cur==='cfg'&&$('#ult'))$('#ult').textContent=ultTxt()}
@@ -525,6 +529,7 @@ function marcaEv(){$('#an').oninput=e=>{D.meta.nom=e.target.value;save();pintaMa
    2) Si cambias una función, actualiza su ayuda en AY o el texto del tema.
    3) Anota el cambio arriba en NOVEDADES y sube VER. */
 const NOVEDADES=[
+ ['v2026-12-26f',['Miembros y cargos en Configuración.','Equipo del día con etiquetas e invitados.']],
  ['v2026-12-26e',['Tono por cantante y ayuda de cejilla (botón Tono).','Equipo del día.','Más cantadas ya no cuenta fechas futuras.']],
  ['v2026-12-26d',['Color también en pestañas, filtros por tipo y frases rápidas.']],
  ['v2026-12-26c',['Botones con color según su función.','Más espacio en Transponer.']],
@@ -539,7 +544,7 @@ const NOVEDADES=[
  ['v2026-12-23l',['Enviar lista y recibirla con Importar.','Nombre y logo propios, guía de inicio, contadores, tipos personalizables y Modo prueba.']]];
 const TEMAS=[
  {t:'Primeros pasos',h:`<p>Arriba están las pestañas; en el celular desliza para ver todas.</p><ol><li>En <b>Configuración → Tipos de canción</b> revisa o crea tus tipos.</li><li>En <b>Base de coros</b> agrega tus canciones con el botón <b>+</b>.</li><li>En <b>Canciones del día</b> arma tu lista.</li></ol><p>El botón <b>Atrás</b> del celular cierra la ventana abierta. Lo no guardado se pierde.</p>`},
- {t:'Armar la lista del día',h:`<ul><li>Pulsa <b>+ Canción</b> en una parte y busca en Base de coros, Popurris o Tomar en cuenta. Al terminar, <b>Listo</b>.</li><li>Usa ↑ ↓ para ordenar y ✕ para quitar una canción de la lista.</li><li>Puedes renombrar las partes, agregar otra o eliminarla (sus canciones pasan a la parte vecina).</li><li>Lo que edites aquí cambia la lista del día, no las notas de la Base.</li><li><b>Limpiar lista</b> te ofrece guardarla antes en el Historial.</li></ul>`,k:['equipo']},
+ {t:'Armar la lista del día',h:`<ul><li>Pulsa <b>+ Canción</b> en una parte y busca en Base de coros, Popurris o Tomar en cuenta. Al terminar, <b>Listo</b>.</li><li>Usa ↑ ↓ para ordenar y ✕ para quitar una canción de la lista.</li><li>Puedes renombrar las partes, agregar otra o eliminarla (sus canciones pasan a la parte vecina).</li><li>Lo que edites aquí cambia la lista del día, no las notas de la Base.</li><li><b>Limpiar lista</b> te ofrece guardarla antes en el Historial.</li></ul>`,k:['equipo','miembros']},
  {t:'Notas, tonos y letra',h:`<p>Toca una canción de la lista para ver sus notas.</p><ul><li>El selector elige las notas originales, otra versión o <b>Transponer nueva</b>.</li><li><b>A−</b> y <b>A+</b> cambian el tamaño; el número ajusta las notas al espacio; <b>Normal</b> vuelve a 16.</li><li><b>Ampliar</b> usa toda la pantalla y ◀ ▶ cambian de canción.</li><li>En <b>Transponer</b> puedes convertir cualquier texto y guardarlo en un VARIOS libre.</li></ul>`,k:['dia','letra','tono','ens']},
  {t:'Tocar en vivo',h:`<p><b>Modo escenario</b> muestra una canción a la vez, con letra grande.</p><ul><li>Cambia de canción con los botones o deslizando el dedo.</li><li>Puedes cambiar el tamaño, activar el desplazamiento automático y usar el metrónomo.</li><li>Intenta mantener la pantalla encendida, si el equipo lo permite.</li></ul>`,k:['proy','pads','metro','tonos']},
  {t:'Canciones, popurris y letras',h:`<p><b>Popurris:</b> con <b>+</b> creas uno y agregas sus canciones. <b>Rehacer NOTAS con las canciones</b> vuelve a armar las notas (se pierde lo escrito a mano). Pulsa Guardar.</p><p><b>Al día</b> copia una canción o popurri a la lista actual.</p>`,k:['base','let','tom']},
@@ -589,10 +594,11 @@ function tiposEv(){$('#stp').onclick=e=>{const b=e.target.closest('button');if(!
 function cfgView(){const h=document.documentElement,tm=h.getAttribute('data-theme')||'auto',co=h.getAttribute('data-color')||'';
  $('#mn').innerHTML=`<section class="tool"><div class="th"><b>Manual de uso</b></div><p class="cnt">Cómo manejar la app, paso a paso.</p><button class="p" id="man">Abrir manual</button></section>${marcaHtml()}<section class="tool">${cab('Apariencia','color')}<label>Tema</label><div class="col" id="tms">${TM.map(t=>`<button data-t="${t}" class="${t===tm?'p':''}">${{auto:'Automático',light:'Claro',dark:'Oscuro'}[t]}</button>`).join('')}</div><label>Color</label><div class="col" id="col">${COL.map(([k,n,c])=>`<button data-c="${k}" class="${co===k?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')}</div></section>
  ${tiposHtml()}
+ ${miemHtml()}
  <section class="tool">${cab('Recordatorio de respaldo','resp')}<label for="rf">Avisarme</label><select id="rf">${[['no','Nunca'],['dia','Cada día'],['sem','Cada semana'],['mes','Cada mes'],['anio','Cada año'],['fecha','En una fecha']].map(([k,n])=>`<option value="${k}" ${k===CFG.resp?'selected':''}>${n}</option>`).join('')}</select><div id="rfd" ${CFG.resp==='fecha'?'':'hidden'}><label for="rd">Fecha del aviso</label><input type="date" id="rd" value="${esc(CFG.fecha)}"></div><label class="ck" style="margin-top:10px"><input type="checkbox" id="rs" ${CFG.solo?'checked':''}> Solo si hubo cambios</label><p class="cnt" id="ult">${ultTxt()}</p><button class="p" id="rx">Exportar ahora</button></section>
  <section class="tool">${cab('Modo prueba','prueba')}<p class="cnt">${PRUEBA?'Estás trabajando sobre una copia.':'Prueba cambios sin tocar tus datos reales.'}</p><button id="mpr" class="${PRUEBA?'x':'p'}">${PRUEBA?'Salir del modo prueba':'Entrar en modo prueba'}</button></section>
  <section class="tool">${cab('Funciones','act')}<label class="ck"><input type="checkbox" id="fm" ${CFG.mas?'checked':''}> Más cantadas</label><label class="ck"><input type="checkbox" id="fr" ${CFG.rev?'checked':''}> Revisión de datos</label></section>`;
- document.querySelectorAll('#mn>.tool').forEach(x=>x.classList.add('tcfg'));const g=()=>graba('coros_cfg',CFG);tiposEv();marcaEv();$('#man').onclick=manual;$('#mpr').onclick=PRUEBA?salirPrueba:entrarPrueba;
+ document.querySelectorAll('#mn>.tool').forEach(x=>x.classList.add('tcfg'));const g=()=>graba('coros_cfg',CFG);tiposEv();miemEv();marcaEv();$('#man').onclick=manual;$('#mpr').onclick=PRUEBA?salirPrueba:entrarPrueba;
  $('#tms').onclick=e=>{const t=e.target.dataset.t;if(t)tema(t)};
  $('#col').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;ponColor(c);try{localStorage.setItem('coros_color',c)}catch(e){}document.querySelectorAll('#col button').forEach(x=>x.classList.toggle('on',x===b))};
  $('#rf').onchange=e=>{CFG.resp=e.target.value;RS.snooze='';$('#rfd').hidden=CFG.resp!=='fecha';g();graba(RK,RS)};$('#rd').onchange=e=>{CFG.fecha=e.target.value;g()};$('#rs').onchange=e=>{CFG.solo=e.target.checked;g()};
@@ -799,16 +805,55 @@ function verVideo(id){const r=D.s.dia.find(x=>x.id===id),L=r?enlaces(r):[],abre=
  dlg(`<h2 style="margin:0">Abrir enlace</h2>${L.map((x,i)=>`<div class="tr"><b>${esc(x.t)}</b><button data-u="${i}">▶ Ver</button></div>`).join('')}<div class="bar"><button class="x" id="cx">Cerrar</button></div>`);
  $('#cx').onclick=closeD;$('#sh').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>abre(L[+b.dataset.u].u))}
 /* ---------- Tono por cantante, cejilla y equipo del día ---------- */
-const ROLES=['Dirige','Voces','Guitarra','Teclado','Bajo','Batería','Otros'],
- eqTxt=q=>ROLES.filter(r=>q&&q[r]).map(r=>r+': '+q[r]).join(' · '),
- limpiaEq=q=>Object.fromEntries(ROLES.filter(r=>q&&typeof q[r]==='string'&&q[r].trim()).map(r=>[r,q[r].trim().slice(0,80)]));
+const CARGOS0=['Dirige','Voces','Guitarra','Teclado','Bajo','Batería','Percusión','Violín','Sonido','Proyección','Otros'],
+ cargos=()=>D.meta.cargos||CARGOS0,nombres=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean),
+ rolesDe=q=>[...cargos(),...Object.keys(q||{}).filter(k=>!cargos().includes(k))],
+ eqTxt=q=>q?rolesDe(q).filter(r=>q[r]).map(r=>r+': '+q[r]).join(' · '):'',
+ limpiaEq=q=>Object.fromEntries(Object.entries(q&&typeof q==='object'?q:{}).filter(([k,v])=>k!=='__proto__'&&typeof v==='string'&&nombres(v).length).map(([k,v])=>[k.slice(0,30),nombres(v).join(', ').slice(0,300)]));
 const cancionDe=r=>{const b=D.s.base.find(x=>x.id===r.ORIG)||unico(D.s.base,l1(r.CANCION),r.NOTAS||'');return{sid:b?b.id:'',t:l1(b?b.CANCION:r.CANCION)}},
  mismaCancion=(a,b)=>(!!a.sid&&a.sid===b.sid)||nn(a.t||'')===nn(b.t||''),mismaVoz=(a,b)=>nz(a.c||'').trim()===nz(b.c||'').trim()&&mismaCancion(a,b),
  cantDe=r=>{const k=cancionDe(r);return D.cant.filter(e=>mismaCancion(e,k))};
 function combinaCant(L){(Array.isArray(L)?L:[]).forEach(e=>{if(!e||!okId(e.id)||!e.c||!e.k)return;const n={id:e.id,m:+e.m||0,sid:okId(e.sid)?e.sid:'',t:String(e.t||''),c:String(e.c).slice(0,40),k:String(e.k).slice(0,4)};
   if((D.del[n.id]||0)>=n.m)return;const i=D.cant.findIndex(x=>x.id===n.id||mismaVoz(x,n));if(i<0)D.cant.push(n);else if(n.m>(D.cant[i].m||0))D.cant[i]=n})}
-function equipoDlg(){const q=D.meta.eq||{};dlg(`<div class="th"><h2 style="margin:0">Equipo del día</h2><button class="hq" id="qh" aria-label="Ayuda">?</button></div>${ROLES.map((r,i)=>`<label for="q${i}">${r}</label><input id="q${i}" maxlength="80" value="${esc(q[r]||'')}" autocomplete="off">`).join('')}<div class="bar"><button class="p g" id="qg">Guardar</button><button id="cx">Cancelar</button></div>`);
- $('#cx').onclick=closeD;$('#qh').onclick=()=>ayuda('equipo');$('#qg').onclick=()=>{D.meta.eq=limpiaEq(Object.fromEntries(ROLES.map((r,i)=>[r,$('#q'+i).value])));save();closeD();view();toast('Equipo guardado')}}
+/* Equipo del día: etiquetas por cargo (se guardan como texto separado por comas, compatible con versiones anteriores) */
+const unNombre=v=>String(v||'').replace(/,/g,' ').replace(/\s+/g,' ').trim().slice(0,40),igualN=(a,b)=>nz(a).trim()===nz(b).trim();
+function equipoDlg(){const B=Object.fromEntries(Object.entries(D.meta.eq||{}).map(([k,v])=>[k,nombres(v)]));let inv=null;
+ const pinta=()=>{const st=$('#sh').scrollTop,R=rolesDe(B);
+  $('#sh').innerHTML=`<div class="th"><h2 style="margin:0">Equipo del día</h2><button class="hq" id="qh" aria-label="Ayuda">?</button></div>${D.miem.length?'':'<p class="cnt">Registra a tu grupo en Configuración → Miembros para elegirlos aquí.</p>'}${R.map((r,i)=>{const L=B[r]||[],libres=D.miem.filter(m=>m.c.includes(r)&&!L.some(x=>igualN(x,m.n))).map(m=>m.n).sort((a,b)=>a.localeCompare(b));
+   return `<div class="rol"><b>${esc(r)}</b>${L.map((n,k)=>`<span class="etq">${esc(n)}<button data-x="${i}" data-k="${k}" aria-label="Quitar ${esc(n)}">✕</button></span>`).join('')}<select data-r="${i}" aria-label="Agregar a ${esc(r)}"><option value="">+ Agregar</option>${libres.map(n=>`<option value="m:${esc(n)}">${esc(n)}</option>`).join('')}<option value="inv">Invitado…</option></select>${inv===i?`<div class="inv"><input id="qi" maxlength="40" placeholder="Nombre del invitado" autocomplete="off"><button class="p" id="qa">Añadir</button></div>`:''}</div>`}).join('')}<div class="bar"><button class="p g" id="qg">Guardar</button><button id="cx">Cancelar</button></div>`;
+  $('#sh').scrollTop=st;
+  const pon=(r,n)=>{n=unNombre(n);if(!n)return toast('Escribe un nombre.');B[r]=B[r]||[];if(B[r].some(x=>igualN(x,n)))return toast('Ya está en ese cargo.');B[r].push(n);inv=null;pinta()};
+  $('#sh').querySelectorAll('select[data-r]').forEach(e=>e.onchange=()=>{const i=+e.dataset.r,v=e.value;if(v==='inv'){inv=i;pinta();$('#qi').focus()}else if(v)pon(R[i],v.slice(2))});
+  $('#sh').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{B[R[+b.dataset.x]].splice(+b.dataset.k,1);pinta()});
+  if($('#qa')){$('#qa').onclick=()=>pon(R[inv],$('#qi').value);$('#qi').onkeydown=e=>{if(e.key==='Enter')pon(R[inv],$('#qi').value)}}
+  $('#cx').onclick=closeD;$('#qh').onclick=()=>ayuda('equipo');
+  $('#qg').onclick=()=>{if($('#qi')&&unNombre($('#qi').value)){const r=R[inv],n=unNombre($('#qi').value);B[r]=[...(B[r]||[]).filter(x=>!igualN(x,n)),n]}
+   D.meta.eq=limpiaEq(Object.fromEntries(Object.entries(B).map(([k,v])=>[k,v.join(', ')])));save();closeD();view();toast('Equipo guardado')}};
+ dlg('');pinta()}
+/* Miembros y cargos (Configuración) */
+function combinaMiem(L,meta){(Array.isArray(L)?L:[]).forEach(e=>{if(!e||!okId(e.id)||!unNombre(e.n))return;const n={id:e.id,m:+e.m||0,n:unNombre(e.n),c:(Array.isArray(e.c)?e.c:[]).map(x=>String(x).slice(0,30))};
+  if((D.del[n.id]||0)>=n.m)return;const i=D.miem.findIndex(x=>x.id===n.id||igualN(x.n,n.n));if(i<0)D.miem.push(n);else if(n.m>(D.miem[i].m||0))D.miem[i]=n});
+ const c=meta&&Array.isArray(meta.cargos)?meta.cargos.map(x=>String(x).slice(0,30)).filter(Boolean):null;if(!c)return;
+ if((meta.cargosM||0)>(D.meta.cargosM||0)){D.meta.cargos=c;D.meta.cargosM=meta.cargosM}else if(!D.meta.cargosM)c.forEach(x=>{if(!D.meta.cargos.some(y=>igualN(x,y)))D.meta.cargos.push(x)})}
+function miemHtml(){const M=[...D.miem].sort((a,b)=>a.n.localeCompare(b.n));
+ return `<section class="tool" id="smi">${cab('Miembros','miembros')}<div class="mbox">${M.map(m=>`<div class="tr"><b style="min-width:0;overflow-wrap:anywhere">${esc(m.n)}<br><small class="cnt">${esc(m.c.join(', ')||'Sin cargo')}</small></b><button data-me="${m.id}">Editar</button><button class="d" data-mx="${m.id}">Eliminar</button></div>`).join('')||'<p class="cnt">Aún no hay miembros.</p>'}</div><div class="bar"><button class="p" data-mn="1">+ Agregar miembro</button></div>
+ <details class="man" id="dcg"><summary>Cargos (${cargos().length})</summary>${cargos().map((c,i)=>`<div class="tr"><b>${esc(c)}</b><button data-ce="${i}">Editar</button><button class="d" data-cx="${i}">Eliminar</button></div>`).join('')}<div class="bar"><button data-cn="1">+ Agregar cargo</button></div></details></section>`}
+function miemRefresca(ab){save();closeD();cfgView();if(ab&&$('#dcg'))$('#dcg').open=true}
+function miemForm(id){const a=D.miem.find(x=>x.id===id);
+ dlg(`<h2 style="margin:0">${a?'Editar miembro':'Nuevo miembro'}</h2><label for="mnom">Nombre</label><input id="mnom" maxlength="40" value="${esc(a?a.n:'')}" autocomplete="off"><label>Cargo(s)</label>${cargos().map((c,i)=>`<label class="ck"><input type="checkbox" data-c="${i}" ${a&&a.c.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}<div class="bar"><button class="p g" id="mg">Guardar</button><button id="cx">Cancelar</button></div>`);
+ $('#cx').onclick=closeD;$('#mg').onclick=()=>{const n=unNombre($('#mnom').value);if(!n)return toast('Escribe el nombre.');if(D.miem.some(x=>x!==a&&igualN(x.n,n)))return toast('Ya existe un miembro con ese nombre.');
+  const c=cargos().filter((c,i)=>$(`#sh [data-c="${i}"]`).checked),m=Date.now();
+  if(a){if(a.n!==n){D.cant.forEach(e=>{if(igualN(e.c,a.n)){e.c=n;e.m=m}});for(const k in D.meta.eq||{})D.meta.eq[k]=nombres(D.meta.eq[k]).map(x=>igualN(x,a.n)?n:x).join(', ')}Object.assign(a,{n,c,m})}else D.miem.push({id:rid(),n,c,m});
+  miemRefresca();toast('Miembro guardado')}}
+function cargoForm(i){const a=D.meta.cargos[i];
+ dlg(`<h2 style="margin:0">${a?'Editar cargo':'Nuevo cargo'}</h2><label for="cgn">Nombre</label><input id="cgn" maxlength="30" value="${esc(a||'')}" autocomplete="off"><div class="bar"><button class="p g" id="mg">Guardar</button><button id="cx">Cancelar</button></div>`);
+ $('#cx').onclick=closeD;$('#mg').onclick=()=>{const n=$('#cgn').value.replace(/\s+/g,' ').trim();if(!n||n==='__proto__')return toast('Escribe el nombre.');if(D.meta.cargos.some((x,j)=>j!==i&&igualN(x,n)))return toast('Ya existe ese cargo.');
+  const t=Date.now();if(a){if(a!==n){const mueve=q=>{if(q&&q[a]){q[n]=q[a];delete q[a];return true}};D.miem.forEach(m=>{if(m.c.includes(a)){m.c=m.c.map(x=>x===a?n:x);m.m=t}});mueve(D.meta.eq);D.hist.forEach(e=>{if(mueve(e.eq))e.m=t});D.meta.cargos[i]=n}}else D.meta.cargos.push(n);
+  D.meta.cargosM=t;miemRefresca(true);toast('Cargo guardado')}}
+function miemEv(){$('#smi').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.mn)miemForm();else if(d.me)miemForm(d.me);else if(d.mx){const m=D.miem.find(x=>x.id===d.mx);if(m&&confirm('¿Eliminar a '+m.n+' de los miembros?\nEl Historial y los equipos ya guardados no cambian.')){D.miem=D.miem.filter(x=>x!==m);D.del[m.id]=Date.now();miemRefresca()}}
+ else if(d.cn)cargoForm(-1);else if(d.ce!==undefined)cargoForm(+d.ce);else if(d.cx!==undefined){const i=+d.cx,c=D.meta.cargos[i],n=D.miem.filter(m=>m.c.includes(c)).length;if(D.meta.cargos.length<2)return toast('Debe quedar al menos un cargo.');
+  if(confirm('¿Eliminar el cargo «'+c+'»?'+(n?'\nSe quitará de '+n+' miembro(s).':'')+'\nLos equipos ya guardados no cambian.')){const t=Date.now();D.miem.forEach(m=>{if(m.c.includes(c)){m.c=m.c.filter(x=>x!==c);m.m=t}});D.meta.cargos.splice(i,1);D.meta.cargosM=t;miemRefresca(true)}}}}
 const PCS={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11},
  TONOS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].flatMap(n=>[n,n+'m']);
 const leeTono=t=>{const m=/(?<![A-Za-z])([A-G][#b]?)(m)?(?![A-Za-z#])/.exec(t||'');return m?TONOS[PCS[m[1]]*2+(m[2]?1:0)]:''};
@@ -817,7 +862,7 @@ function tonoDlg(id){const r=D.s.dia.find(x=>x.id===id);if(!r)return;const u=r.U
   k0=(u==='NOTAS'&&leeTono(r['NOTA REAL']||r['NOTAS REALES']))||leeTono(notas)||'C',L=cantDe(r),sel=(id,v)=>`<select id="${id}">${TONOS.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('')}</select>`;
  dlg(`<div class="th"><h2 style="margin:0">Tono</h2><button class="hq" id="th" aria-label="Ayuda">?</button></div><p class="cnt">${esc(l1(r.CANCION))}</p>
  <h3>Tono por cantante</h3>${L.map(e=>`<div class="tr"><b>${esc(e.c)}</b><span class="key">${esc(e.k)}</span><button class="d" data-q="${e.id}" aria-label="Quitar ${esc(e.c)}">✕</button></div>`).join('')||'<p class="cnt">Aún no hay registros para esta canción.</p>'}
- <label for="cn">Cantante</label><input id="cn" list="cl2" maxlength="40" autocomplete="off"><datalist id="cl2">${[...new Set(D.cant.map(e=>e.c))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label for="ck">La canta en</label>${sel('ck',k0)}<div class="bar"><button class="p g" id="cg">Guardar</button></div>
+ <label for="cn">Cantante</label><input id="cn" list="cl2" maxlength="40" autocomplete="off"><datalist id="cl2">${[...new Set([...D.miem.map(m=>m.n),...D.cant.map(e=>e.c)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label for="ck">La canta en</label>${sel('ck',k0)}<div class="bar"><button class="p g" id="cg">Guardar</button></div>
  <h3>Cejilla (capo)</h3><label for="cs">La canción suena en</label>${sel('cs',k0)}<label for="cf">Cejilla en el traste</label><select id="cf">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}">${n||'Sin cejilla'}</option>`).join('')}</select><p class="cnt" id="cr"></p><pre id="cv" style="white-space:pre-wrap;max-height:30vh;overflow:auto"></pre>
  <div class="bar"><button class="x" id="cx">Cerrar</button></div>`);
  const ver=()=>{const f=+$('#cf').value,k=$('#cs').value,F=formas(k);$('#cr').innerHTML='Posiciones fáciles para '+esc(k)+': '+F.map(x=>(x.t?'traste <b>'+x.t+'</b>':'<b>sin cejilla</b>')+' tocando como en '+x.f).join(' · ');
@@ -889,7 +934,7 @@ function capas(){const a=[];if($('#dpanel.big'))a.push(()=>{big=false;view()});[
 function sincAtras(){if(volviendo)return;const n=capas().length;try{if(n>hn){while(hn<n)history.pushState({c:++hn},'')}else if(n<hn){const d=hn-n;hn=n;volviendo=true;history.go(-d)}}catch(e){volviendo=false}}
 addEventListener('popstate',()=>{if(volviendo){volviendo=false;sincAtras();return}const c=capas();hn=Math.max(0,c.length-1);if(c.length)c[c.length-1]()});
 new MutationObserver(sincAtras).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-const VER='v2026-12-26e';$('#ver').textContent=VER;
+const VER='v2026-12-26f';$('#ver').textContent=VER;
 ['base','let'].forEach(k=>{if(AY[k])AY[k][1]+='<p><b>Contadores:</b> arriba de la lista se ve cuántos registros hay o se están mostrando según el filtro y la búsqueda. En los filtros de tipo, el número indica el total de cada uno.</p>'});
 $('#bp').hidden=!PRUEBA;$('#bps').onclick=salirPrueba;
 load();pintaTipos();view();
