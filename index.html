@@ -163,6 +163,11 @@ pre{background:var(--s);border-radius:12px;padding:12px;overflow:auto;font:13px/
 #dw.sinl #dl{display:none}#dw.sinl #dpanel{flex:1 1 100%}
 .mbox{max-height:55vh;overflow:auto;overscroll-behavior:auto;margin-top:8px}.abrir{margin-top:6px;align-self:flex-start}.abrir[hidden]{display:none}
 #dl .vid{padding:4px 12px;font-size:13px;margin-left:6px;vertical-align:middle}
+/* Colores de los botones: normal = tono del tema, verde = guardar, rojo = quitar o eliminar, naranja = cerrar */
+:root:root:root:root{--bb:color-mix(in srgb,var(--p) 22%,var(--c));--bd:color-mix(in srgb,var(--p) 55%,var(--c))}
+button.d{background:color-mix(in srgb,var(--no) 16%,var(--c));border-color:color-mix(in srgb,var(--no) 55%,var(--c))}
+button.g{background:#17803d;border-color:#17803d;color:#fff;font-weight:600}
+#tfd{display:block;width:100%;margin-bottom:14px}#src{display:block;width:100%}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5b5bd6"></head><body>
 <header><div class="top"><h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--p);flex:none" aria-hidden="true" id="isvg"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><img id="alogo" alt="" hidden><span class="marca"><b id="anom">Maestro de Coros</b><small id="ver"></small></span></h1>
 <button id="bt" class="hq" aria-label="Cambiar tema" title="Cambiar tema"></button><button id="bi">Importar</button><button id="be" title="Descarga datos.js para reemplazar el de tu carpeta">Exportar</button></div>
@@ -268,7 +273,7 @@ function ponEnlaces(){document.querySelectorAll('#sh input[data-k],#sh textarea[
  const ver=()=>b.hidden=!urlDe(c.value);b.onclick=()=>{const u=urlDe(c.value);if(u)window.open(u,'_blank','noopener')};c.after(b);c.addEventListener('input',ver);ver()})}
 function edit(id){const s=S[cur],r=id?D.s[cur].find(x=>x.id===id):{};
  dlg(`<h2 style="margin:0">${id?'Editar registro':'Nuevo registro'}</h2>`+(cur==='dia'?`<label>Parte</label><select data-k="PARTE">${D.meta.partes.map(p=>`<option value="${p.id}" ${p.id===pid(r)?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`:'')+s.c.map((k,i)=>`<label>${k}</label>${k==='TIPO'?sel(id?r.TIPO:(tf!=='Todos'?tf:'')):LT.test(k)?`<textarea data-k="${k}">\n${esc(r[k])}</textarea>`:`<input data-k="${k}" value="${esc(r[k])}">`}`).join('')+
- `<div class="bar"><button class="p" id="sv">Guardar</button>${id&&s.c.includes('NOTAS')?'<button id="gt">Transponer</button>':''}${id&&cur!=='dia'&&s.c.includes('NOTAS')?'<button id="gd">Al día</button>':''}${id&&cur==='tom'?'<button class="p" id="pb">Pasar a la Base</button><button class="hq" id="ht" aria-label="Ayuda">?</button>':''}${id?'<button class="d" id="del">Eliminar</button>':''}<button class="x" id="cx">Cerrar</button></div>`);
+ `<div class="bar"><button class="p g" id="sv">Guardar</button>${id&&s.c.includes('NOTAS')?'<button id="gt">Transponer</button>':''}${id&&cur!=='dia'&&s.c.includes('NOTAS')?'<button id="gd">Al día</button>':''}${id&&cur==='tom'?'<button class="p" id="pb">Pasar a la Base</button><button class="hq" id="ht" aria-label="Ayuda">?</button>':''}${id?'<button class="d" id="del">Eliminar</button>':''}<button class="x" id="cx">Cerrar</button></div>`);
  $('#cx').onclick=closeD;
  ponEnlaces();
  if($('#ht'))$('#ht').onclick=()=>ayuda('tom');
@@ -317,7 +322,7 @@ function trView(){const secs=['base','dia','pup','tom'];
  <label>Texto a transponer</label><select id="tfd"></select><textarea id="src"></textarea>
  <label>Semitonos</label><div class="st"><button id="mi">−</button><b id="nv2">0</b><button id="pl">+</button>
  <select id="md" style="width:auto"><option value="a">Auto</option><option value="s">Sostenidos #</option><option value="b">Bemoles b</option></select></div>
- <label>Resultado</label><pre id="out"></pre><div class="bar"><button class="p" id="sg">Guardar en VARIOS libre</button><button id="cp">Copiar</button><button id="cl">Limpiar</button></div>`;
+ <label>Resultado</label><pre id="out"></pre><div class="bar"><button class="p g" id="sg">Guardar en VARIOS libre</button><button id="cp">Copiar</button><button id="cl">Limpiar</button></div>`;
  let n=0,rec=null;const fill=()=>{$('#tl').innerHTML=D.s[tr.sec].map(r=>`<option value="${esc(r.CANCION)}">`).join('')};
  const pick=r=>{rec=r;const f=NT.filter(k=>r&&r[k]);$('#tfd').innerHTML=f.map(k=>`<option>${k}</option>`).join('');$('#src').value=r?r[f[0]]||'':'';n=0;up()};
  const up=()=>{$('#nv2').textContent=(n>0?'+':'')+n;const m=$('#md').value,t=$('#src').value,k=rec&&(rec['NOTA REAL']||rec['NOTAS REALES']);
@@ -418,7 +423,7 @@ function letraView(id,ed){const enB=D.s.base.find(x=>x.id===id),r=enB||D.s.let.f
   $('#lm').onclick=()=>sz(-2);$('#lp').onclick=()=>sz(2);$('#lr').onclick=()=>sz(16-fl);
   $('#lb').onclick=()=>{sh.classList.toggle('big');$('#lb').textContent=sh.classList.contains('big')?'Reducir':'Ampliar'}}
  else{dlg(`<h2 style="margin:0">${id?'Editar letra':'Nueva letra'}</h2><label>CANCION</label><div><input id="et" value="${esc(r.CANCION)}" autocomplete="off" placeholder="${enB?'':'Escribe para buscar en la Base…'}"><div id="es0"></div></div><label>LETRA</label><textarea id="ea" class="ea" style="font-size:${fl}px">\n${esc(r.LETRA)}</textarea>
-  <div class="bar"><button class="p" id="es">Guardar</button><button id="ec">Cancelar</button>${id?'<button class="d" id="ed">Eliminar</button>':''}</div>`);
+  <div class="bar"><button class="p g" id="es">Guardar</button><button id="ec">Cancelar</button>${id?'<button class="d" id="ed">Eliminar</button>':''}</div>`);
   sh.className='sheet tall'+(big?' big':'');
   let pick=null,cargada='';
   if(!enB){$('#et').oninput=()=>{pick=null;if(cargada&&$('#ea').value===cargada)$('#ea').value='';cargada='';
@@ -460,7 +465,7 @@ const AY={
  proy:['Proyección de letras',`<p>Muestra la letra en pantalla completa, <b>una estrofa a la vez</b>, con fondo negro.</p><ul><li>Usa el campo <b>LETRA</b> de la Base de coros. Si la canción no está en la Base, busca en la hoja Letras una con el mismo título. Separa las estrofas con una línea en blanco; si una estrofa tiene más de 6 líneas, se divide en bloques de 4.</li><li>Desde <b>Canciones del día → Proyectar</b> recorre toda la lista, y desde una letra en la hoja Letras proyecta solo esa.</li><li><b>Siguiente:</b> toque en el lado derecho, → o espacio. <b>Anterior:</b> toque en el lado izquierdo o ←. <b>B:</b> pantalla negra. <b>F:</b> pantalla completa. <b>Esc:</b> salir.</li></ul><p>Funciona en PC y celular. Para proyectar, conecta el equipo al proyector (duplicar o extender pantalla) y abre la app en esa pantalla.</p>`]};
 function ayuda(k){const [t,b]=AY[k];dlg(`<h2 style="margin:0">${t}</h2>${b}<div class="bar"><button class="p" id="cx">Entendido</button></div>`);$('#cx').onclick=closeD}
 function ensDlg(id){const r=D.s.dia.find(x=>x.id===id);if(!r)return;const Q=['Subir un tono','Bajar un tono','Empezar con piano','Sin intro','Solo coro','Repetir coro','Terminar lento','Final en seco'];
- dlg(`<h2 style="margin:0">Nota de ensayo</h2><p style="color:var(--m);margin:4px 0">${esc((r.CANCION||'').split('\n')[0])}</p><textarea id="en" style="min-height:90px;white-space:pre-wrap;font:inherit" placeholder="Ej. Subir un tono en el último coro">${esc(r.ENS)}</textarea><label>Frases rápidas</label><div class="bar" id="qq" style="margin-top:0">${Q.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div><div class="bar"><button class="p" id="es2">Guardar</button><button id="cx">Cancelar</button><button class="hq" id="eh" aria-label="Ayuda">?</button></div>`);
+ dlg(`<h2 style="margin:0">Nota de ensayo</h2><p style="color:var(--m);margin:4px 0">${esc((r.CANCION||'').split('\n')[0])}</p><textarea id="en" style="min-height:90px;white-space:pre-wrap;font:inherit" placeholder="Ej. Subir un tono en el último coro">${esc(r.ENS)}</textarea><label>Frases rápidas</label><div class="bar" id="qq" style="margin-top:0">${Q.map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div><div class="bar"><button class="p g" id="es2">Guardar</button><button id="cx">Cancelar</button><button class="hq" id="eh" aria-label="Ayuda">?</button></div>`);
  $('#cx').onclick=closeD;$('#eh').onclick=()=>ayuda('ens');$('#qq').onclick=e=>{const q=e.target.dataset.q;if(q){const t=$('#en');t.value=(t.value.trim()?t.value.trim()+'. ':'')+q}};
  $('#es2').onclick=()=>{r.ENS=$('#en').value.trim();r.m=Date.now();save();closeD();view();toast('Nota guardada')}}
 const bpmDe=r=>{const m=/(\d+)\s*\/\s*(\d+)/.exec((r&&r.RITMO)||'');return m&&+m[2]>=40&&+m[2]<=240?+m[2]:0};
@@ -514,6 +519,7 @@ function marcaEv(){$('#an').oninput=e=>{D.meta.nom=e.target.value;save();pintaMa
    2) Si cambias una función, actualiza su ayuda en AY o el texto del tema.
    3) Anota el cambio arriba en NOVEDADES y sube VER. */
 const NOVEDADES=[
+ ['v2026-12-26c',['Botones con color según su función.','Más espacio en Transponer.']],
  ['v2026-12-26b',['Botón ▶ en Canciones del día para abrir el enlace de cada canción.']],
  ['v2026-12-26a',['Hoja Misceláneas: Más cantadas y Revisión de datos.','Nuevo orden de las pestañas.','Botón «Abrir enlace» junto a cada campo con un enlace.']],
  ['v2026-12-25d',['Botones Lista, Notas y Letra para elegir y combinar lo que se ve.']],
@@ -555,7 +561,7 @@ function deshacer(){const u=lee(UK,{});if(!u.antes||!confirm('¿Deshacer: «'+u.
  [...Object.keys(D.s).flatMap(h=>D.s[h].map(r=>({r}))),...D.hist.flatMap(e=>(e.recs||[]).map(r=>({r,e})))].forEach(x=>{const k=claveDe(x);if(M.has(k)&&(x.r.TIPO||'')===u.nuevo){x.r.TIPO=M.get(k);if(x.e)x.e.m=t;else x.r.m=t}});
  D.meta.tipos=u.antes;D.meta.tiposM=t;try{localStorage.removeItem(UK)}catch(e){}save();pintaTipos();cfgView();toast('Cambio deshecho')}
 function tipoForm(i){const T=D.meta.tipos,a=T[i];
- dlg(`<h2 style="margin:0">${a?'Editar tipo':'Nuevo tipo'}</h2><label for="tn">Nombre</label><input id="tn" maxlength="24" value="${esc(a?a.n:'')}" placeholder="Ej. BALADA" autocomplete="off"><label for="tcf">Color</label><input type="color" id="tcf" value="${a?a.c:'#2f9e44'}" style="height:44px"><div class="bar"><button class="p" id="tg">Guardar</button><button id="cx">Cancelar</button></div>`);
+ dlg(`<h2 style="margin:0">${a?'Editar tipo':'Nuevo tipo'}</h2><label for="tn">Nombre</label><input id="tn" maxlength="24" value="${esc(a?a.n:'')}" placeholder="Ej. BALADA" autocomplete="off"><label for="tcf">Color</label><input type="color" id="tcf" value="${a?a.c:'#2f9e44'}" style="height:44px"><div class="bar"><button class="p g" id="tg">Guardar</button><button id="cx">Cancelar</button></div>`);
  $('#cx').onclick=closeD;$('#tg').onclick=()=>{const n=$('#tn').value.replace(/\s+/g,' ').trim().toUpperCase(),c=$('#tcf').value;
   if(!n)return toast('Escribe el nombre del tipo.');if(n==='TODOS')return toast('«Todos» está reservado.');
   if(T.some((x,j)=>j!==i&&tk(x.n)===tk(n)))return toast('Ya existe un tipo con ese nombre.');
@@ -662,7 +668,7 @@ function paquete(){const recs=JSON.parse(JSON.stringify(D.s.dia)),B=new Set;
  return {tipo:'coros-lista',v:1,nombre:D.meta.dia||'',partes:D.meta.partes,recs,base,tipos:tipos().filter(t=>usa.has(tk(t.n)))}}
 function enviarLista(){if(!D.s.dia.length)return toast('La lista está vacía.');
  const nom='lista-'+safe(D.meta.dia||hoy())+'.txt',blob=new Blob([JSON.stringify(paquete())],{type:'text/plain'}),f=new File([blob],nom,{type:'text/plain'});
- dlg(`<div class="th"><h2 style="margin:0">Enviar lista</h2><button class="hq" id="eh" aria-label="Ayuda">?</button></div><p>${D.s.dia.length} canciones. Los demás la abren con <b>Importar</b>.</p><div class="bar"><button class="p" id="es">Enviar</button><button id="eg">Guardar archivo</button><button class="x" id="cx">Cerrar</button></div>`);
+ dlg(`<div class="th"><h2 style="margin:0">Enviar lista</h2><button class="hq" id="eh" aria-label="Ayuda">?</button></div><p>${D.s.dia.length} canciones. Los demás la abren con <b>Importar</b>.</p><div class="bar"><button class="p" id="es">Enviar</button><button class="g" id="eg">Guardar archivo</button><button class="x" id="cx">Cerrar</button></div>`);
  $('#cx').onclick=closeD;$('#eh').onclick=()=>ayuda('env');
  $('#eg').onclick=()=>saveBlob(nom,blob);
  $('#es').onclick=()=>{const no=()=>toast('No se pudo enviar. Usa «Guardar archivo».');if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:nom}).catch(e=>{if(!e||e.name!=='AbortError')no()});else no()}}
@@ -717,11 +723,11 @@ function shXls(L,n){const R=[['N°','Parte','Canción','Tipo','Tono','Nota de en
  'xl/workbook.xml':hd+`<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Repertorio" sheetId="1" r:id="rId1"/></sheets></workbook>`,
  'xl/_rels/workbook.xml.rels':hd+`<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,'xl/worksheets/sheet1.xml':sh}))}
 const fechaDe=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||'');return m?(m[3].length==2?'20'+m[3]:m[3])+'-'+pad(+m[2])+'-'+pad(+m[1]):hoy()};
-function guardarHis(then){dlg(`<h2 style="margin:0">Guardar en el historial</h2><label>Nombre</label><input id="hn" value="${esc(D.meta.dia)}" placeholder="Ej. Concierto de Navidad"><label>Fecha</label><input id="hf" type="date" value="${fechaDe(D.meta.dia)}"><div class="bar"><button class="p" id="hs">Guardar</button><button id="cx">Cancelar</button></div>`);
+function guardarHis(then){dlg(`<h2 style="margin:0">Guardar en el historial</h2><label>Nombre</label><input id="hn" value="${esc(D.meta.dia)}" placeholder="Ej. Concierto de Navidad"><label>Fecha</label><input id="hf" type="date" value="${fechaDe(D.meta.dia)}"><div class="bar"><button class="p g" id="hs">Guardar</button><button id="cx">Cancelar</button></div>`);
  $('#cx').onclick=closeD;$('#hs').onclick=()=>{D.hist.push({id:rid(),m:Date.now(),fecha:$('#hf').value||hoy(),nombre:$('#hn').value.trim()||'Repertorio',partes:JSON.parse(JSON.stringify(D.meta.partes)),recs:JSON.parse(JSON.stringify(D.s.dia))});save();closeD();toast('Guardado en el historial');if(then)then()}}
 const vaciar=()=>{const t0=Date.now();D.s.dia.forEach(r=>D.del[r.id]=t0);D.s.dia=[];D.meta.dia='';selId=null;save();view()};
 function limpiar(){if(!D.s.dia.length)return toast('La lista ya está vacía.');
- dlg(`<h2 style="margin:0">Limpiar la lista</h2><p>La lista tiene ${D.s.dia.length} canciones. ¿Quieres guardarla en el historial antes de limpiar?</p><div class="bar"><button class="p" id="l1">Guardar y limpiar</button><button class="d" id="l2">Limpiar sin guardar</button><button id="cx">Cancelar</button></div>`);
+ dlg(`<h2 style="margin:0">Limpiar la lista</h2><p>La lista tiene ${D.s.dia.length} canciones. ¿Quieres guardarla en el historial antes de limpiar?</p><div class="bar"><button class="p g" id="l1">Guardar y limpiar</button><button class="d" id="l2">Limpiar sin guardar</button><button id="cx">Cancelar</button></div>`);
  $('#cx').onclick=closeD;$('#l2').onclick=()=>{closeD();vaciar()};$('#l1').onclick=()=>guardarHis(vaciar)}
 function hisView(){const H=D.hist.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||b.m-a.m);
  $('#mn').innerHTML=H.length?`<p class="cnt" id="tot" style="margin:0 0 8px"><b>${H.length}</b> ${H.length===1?'repertorio guardado':'repertorios guardados'}</p>`+'<div class="list">'+H.map(e=>`<div class="card" data-id="${e.id}"><b>${esc(e.nombre)}</b><span class="tag2">${fdate(e.fecha)}</span><small>${e.recs.length} canciones</small></div>`).join('')+'</div>':'<p class="empty">Aún no hay repertorios guardados.<br>En Canciones del día usa «Al historial» o «Limpiar lista».</p>'}
@@ -846,7 +852,7 @@ function capas(){const a=[];if($('#dpanel.big'))a.push(()=>{big=false;view()});[
 function sincAtras(){if(volviendo)return;const n=capas().length;try{if(n>hn){while(hn<n)history.pushState({c:++hn},'')}else if(n<hn){const d=hn-n;hn=n;volviendo=true;history.go(-d)}}catch(e){volviendo=false}}
 addEventListener('popstate',()=>{if(volviendo){volviendo=false;sincAtras();return}const c=capas();hn=Math.max(0,c.length-1);if(c.length)c[c.length-1]()});
 new MutationObserver(sincAtras).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-const VER='v2026-12-26b';$('#ver').textContent=VER;
+const VER='v2026-12-26c';$('#ver').textContent=VER;
 ['base','let'].forEach(k=>{if(AY[k])AY[k][1]+='<p><b>Contadores:</b> arriba de la lista se ve cuántos registros hay o se están mostrando según el filtro y la búsqueda. En los filtros de tipo, el número indica el total de cada uno.</p>'});
 $('#bp').hidden=!PRUEBA;$('#bps').onclick=salirPrueba;
 load();pintaTipos();view();
