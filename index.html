@@ -27,7 +27,7 @@ nav,#ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 nav{padding:6px 14px;max-width:960px;margin:auto}
 nav button{border:0;border-radius:99px;background:none;white-space:nowrap;padding:7px 14px;color:var(--m);font-weight:550}
 nav button.on{background:var(--p);color:var(--pt)}
-.mks{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle;white-space:nowrap}.mk{font-size:13px;line-height:1;color:var(--m)}
+.mks{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;white-space:nowrap}.mk{font-size:13px;line-height:1;color:var(--m)}
 #tb{max-width:960px;margin:auto;padding:2px 14px 10px}
 .sg,#es0,#tsg{max-height:250px;overflow:auto}
 #q{border-radius:99px;padding:10px 16px;background:var(--bg);border-color:transparent}
@@ -397,7 +397,7 @@ function tieneLetra(r){if((r.LETRA||'').trim())return true;if(r.PORIG||(r.ITEMS&
  if(!KL){KL=new Set;D.s.let.forEach(y=>{if((y.LETRA||'').trim()){KL.add(nn(y.CANCION));KL.add(nn(l1(y.CANCION)))}});setTimeout(()=>KL=null,0)}
  return KL.has(nn(l1(r.CANCION)))}
 /* Marcas de la tarjeta: solo indican que la canción tiene ese dato */
-function marcas(r){const m=[[tieneLetra(r),['📄','Letra']],[enlaces(r).length,['🔗','Link']],[(r.NOTAS||'').trim(),['♪','Notas']]].filter(x=>x[0]);
+function marcas(r){const m=[[tieneLetra(r),['📄','Letra']],[enlaces(r).length,['🔗','Link']],[(r.NOTAS||'').trim(),['<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="color:var(--p);display:block"><path d="M9 3v11.3A4 4 0 1 0 11.500 18V8h7v4.300A4 4 0 1 0 21 16V3z"/></svg>','Notas']]].filter(x=>x[0]);
  return m.length?`<span class="mks">${m.map(x=>`<span class="mk" role="img" aria-label="${x[1][1]}" title="${x[1][1]}">${x[1][0]}</span>`).join('')}</span>`:''}
 function trView(){const secs=['base','dia','pup','tom'];
  $('#mn').innerHTML=`<label>Sección</label><select id="ts">${secs.map(k=>`<option value="${k}" ${k===tr.sec?'selected':''}>${S[k].n}</option>`).join('')}</select>
@@ -623,6 +623,7 @@ function marcaEv(){$('#an').oninput=e=>{D.meta.nom=e.target.value;save();pintaMa
    2) Si cambias una función, actualiza su ayuda en AY o el texto del tema.
    3) Anota el cambio arriba en NOVEDADES y sube VER. */
 const NOVEDADES=[
+ ['v2026-12-27p',['El icono de Notas es más grande y se ve mejor en tema claro y oscuro.']],
  ['v2026-12-27o',['Las marcas de la Base ahora son iconos (📄 🔗 ♪) y ocupan menos espacio.']],
  ['v2026-12-27n',['Base de coros: cada canción indica si ya tiene Letra, Link y Notas.']],
  ['v2026-12-27m',['Los buscadores ahora distinguen las tildes y la ñ.']],
@@ -1102,7 +1103,7 @@ function capas(){const a=[];if($('#dpanel.big'))a.push(()=>{big=false;view()});[
 function sincAtras(){if(volviendo)return;const n=capas().length;try{if(n>hn){while(hn<n)history.pushState({c:++hn},'')}else if(n<hn){const d=hn-n;hn=n;volviendo=true;history.go(-d)}}catch(e){volviendo=false}}
 addEventListener('popstate',()=>{if(volviendo){volviendo=false;sincAtras();return}const c=capas();hn=Math.max(0,c.length-1);if(c.length)c[c.length-1]();setTimeout(sincAtras,60)});
 new MutationObserver(sincAtras).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-const VER='v2026-12-27o';$('#ver').textContent=VER;
+const VER='v2026-12-27p';$('#ver').textContent=VER;
 ['base','let'].forEach(k=>{if(AY[k])AY[k][1]+='<p><b>Contadores:</b> arriba de la lista se ve cuántos registros hay o se están mostrando según el filtro y la búsqueda. En los filtros de tipo, el número indica el total de cada uno.</p>'});
 $('#bp').hidden=!PRUEBA;$('#bps').onclick=salirPrueba;
 load();pintaTipos();view();
