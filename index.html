@@ -33,12 +33,13 @@ nav button.on{background:var(--p);color:var(--pt)}
 .mc.card{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 17px;cursor:default;flex-shrink:0}.mc.card>div{flex:1;min-width:0}.mc.card b{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}.mc small{display:block;margin-top:2px;color:var(--m)}
 .mc .tag,.mc .key{color:color-mix(in srgb,var(--k) 65%,var(--t))}
 .mc button{flex:none}
-.veces{flex:none;text-align:center;min-width:52px;border-radius:12px;padding:4px 8px;font-size:11px;background:color-mix(in srgb,var(--k) 16%,transparent);color:color-mix(in srgb,var(--k) 65%,var(--t))}.veces strong{display:block;font-size:18px;line-height:1.2}
 .grp{border:1px solid color-mix(in srgb,var(--k) 45%,transparent);border-left:6px solid var(--k);border-radius:14px;background:color-mix(in srgb,var(--k) 9%,transparent)}
 .grp>summary{display:flex;align-items:center;gap:10px;padding:12px;font-weight:700;cursor:pointer;list-style:none}.grp>summary::-webkit-details-marker{display:none}
 .grp>summary:after{content:"▾";color:var(--m)}.grp[open]>summary:after{content:"▴"}.grp>summary span{flex:1}
 .grp>summary em{font-style:normal;font-size:13px;color:#fff;background:var(--k);border-radius:99px;padding:2px 10px;min-width:34px;text-align:center}
 .grp>.mc{margin:0 8px 8px}.grp.cero{opacity:.6}
+@media (hover:hover) and (pointer:fine){nav,#ch{flex-wrap:wrap;overflow:visible}}
+.mas{padding-top:7px!important;padding-bottom:7px!important}.mas b{margin-bottom:2px!important}.mas p{display:flex;align-items:center;flex-wrap:wrap;margin:0;font-size:12px;color:var(--m)}.mas p .veces{margin-left:auto;padding-left:8px;white-space:nowrap;font-weight:700}
 #tb{max-width:960px;margin:auto;padding:2px 14px 10px}
 .sg,#es0,#tsg{max-height:250px;overflow:auto}
 #q{border-radius:99px;padding:10px 16px;background:var(--bg);border-color:transparent}
@@ -312,7 +313,7 @@ $('#mn').onclick=e=>{const a=e.target.closest('[data-a]');
   else if(t==='clr')limpiar();else if(t==='ens'){if(selId)ensDlg(selId)}else if(t==='hp')ayuda(a.dataset.h);else if(t==='guia')guia();else if(t==='rit')metroCancion();else if(t==='tono'){if(selId)tonoDlg(selId)}else if(t==='eq')equipoDlg();else if(t==='vid')verVideo(a.dataset.id);else if(t==='rv'){const m=document.querySelector('#s-rev .mbox');vuelve={y:scrollY,s:m?m.scrollTop:0};cur=a.dataset.s;edit(a.dataset.id)}else if(t==='pj')proyectar();else if(t==='play')tocar();else if(t==='shr')compartir(listaDia());else if(t==='sv')guardarHis();
   else if(t==='rmp'){const r=D.s.pup.find(x=>x.id===a.dataset.id);if(r&&confirm('¿Eliminar el popurri «'+r.CANCION+'»?')){D.s.pup=D.s.pup.filter(x=>x!==r);D.del[r.id]=Date.now();save();view()}}
   else if(t==='xa'){D.s.pup.forEach(r=>opn.add(r.id));view()}else if(t==='xc'){opn.clear();view()}else if(t==='ad'){const r=D.s.pup.find(x=>x.id===a.dataset.id),o=JSON.parse(JSON.stringify(r));o.PORIG=r.id;o.id=rid();o.m=Date.now();D.s.dia.push(o);selId=o.id;save();toast('Agregado a «'+D.meta.partes[0].n+'» (Canciones del día)')}return}
- const c=e.target.closest('.card,.row');if(c){if(c.classList.contains('row'))selSong(c.dataset.id);else if(cur==='let')letraView(c.dataset.id);else if(cur==='his')hisOpen(c.dataset.id);else edit(c.dataset.id)}};
+ const c=e.target.closest('.card,.row');if(c&&!c.classList.contains('mc')){if(c.classList.contains('row'))selSong(c.dataset.id);else if(cur==='let')letraView(c.dataset.id);else if(cur==='his')hisOpen(c.dataset.id);else edit(c.dataset.id)}};
 $('#nw').onclick=()=>cur==='let'?letraView(null,true):edit(null);
 
 /* Botón para abrir el enlace junto a cada campo que tenga uno (solo direcciones web) */
@@ -656,6 +657,7 @@ function marcaEv(){$('#an').oninput=e=>{D.meta.nom=e.target.value;save();pintaMa
    2) Si cambias una función, actualiza su ayuda en AY o el texto del tema.
    3) Anota el cambio arriba en NOVEDADES y sube VER. */
 const NOVEDADES=[
+ ['v2027-01-02c',['Corregido el error al tocar una tarjeta en Misceláneas.','En PC se ven todas las pestañas sin tener que desplazarlas.','Más cantadas ocupa menos espacio.']],
  ['v2027-01-02b',['Misceláneas: nuevo diseño con tarjetas y un color para cada grupo.']],
  ['v2027-01-02a',['Revisión de datos: al guardar o cerrar una ficha sigues en la revisión.']],
  ['v2027-01-01f',['El aviso 🕒 sale también en las tarjetas y fichas de la Base de coros.','En Configuración puedes apagarlo o elegir cuánto tiempo se muestra.']],
@@ -791,7 +793,7 @@ function haceCuanto(f){const d=Math.round(Math.abs(dias(f,dia(Date.now())))),p=(
  return d===0?'hoy':d===1?'ayer':d<14?p(d,'día','días'):d<60?p(Math.floor(d/7),'semana','semanas'):d<365?p(Math.floor(d/30),'mes','meses'):p(Math.floor(d/365),'año','años')}
 function miscView(){$('#mn').innerHTML=(CFG.mas?'<section class="tool tcfg" id="s-mas"></section>':'')+(CFG.rev?'<section class="tool tcfg" id="s-rev"></section>':'');if(CFG.mas)masView();if(CFG.rev)revView()}
 function masView(){const a=cantadas().sort(masO==='mas'?(x,y)=>y.n-x.n||y.u.localeCompare(x.u):(x,y)=>x.u.localeCompare(y.u)||x.n-y.n);
- $('#s-mas').innerHTML=`${cab('Más cantadas','mas')}<div class="pc"><select id="mo" aria-label="Orden"><option value="mas">Las más cantadas</option><option value="ant">Hace más que no se cantan</option></select><select id="mpd" aria-label="Periodo"><option value="0">Todo</option><option value="90">3 meses</option><option value="365">1 año</option></select></div><div class="mbox">${a.length?a.map((o,i)=>{const r=D.s.base.find(x=>x.id===o.k),t=r?(r.TIPO||'').trim():'';return `<div class="card mc ${tcl(t)}"><span class="num">${i+1}</span><div><b>${esc(o.t)}</b>${t?`<span class="tag">${esc(t)}</span>`:''}<small>Última: ${fdate(o.u)}</small></div><span class="veces"><strong>${o.n}</strong>${o.n>1?'veces':'vez'}</span></div>`}).join(''):'<p class="empty">Aún no hay datos. Guarda tus listas con «Al historial».</p>'}</div>`;
+ $('#s-mas').innerHTML=`${cab('Más cantadas','mas')}<div class="pc"><select id="mo" aria-label="Orden"><option value="mas">Las más cantadas</option><option value="ant">Hace más que no se cantan</option></select><select id="mpd" aria-label="Periodo"><option value="0">Todo</option><option value="90">3 meses</option><option value="365">1 año</option></select></div><div class="mbox">${a.length?a.map((o,i)=>{const r=D.s.base.find(x=>x.id===o.k),t=r?(r.TIPO||'').trim():'';return `<div class="card mc mas ${tcl(t)}"><span class="num">${i+1}</span><div><b>${esc(o.t)}</b><p>${t?`<span class="tag">${esc(t)}</span>`:''}<span>Última: ${fdate(o.u)}</span><span class="veces">${o.n} ${o.n>1?'veces':'vez'}</span></p></div></div>`}).join(''):'<p class="empty">Aún no hay datos. Guarda tus listas con «Al historial».</p>'}</div>`;
  $('#mo').value=masO;$('#mpd').value=masP;$('#mo').onchange=e=>{masO=e.target.value;masView()};$('#mpd').onchange=e=>{masP=+e.target.value;masView()}}
 let revAb=new Set();
 function revView(){const B=D.s.base,v=k=>x=>!String(x[k]||'').trim(),G=new Map;B.forEach(b=>{const k=nn(l1(b.CANCION));k&&G.set(k,[...(G.get(k)||[]),b])});
@@ -1162,7 +1164,7 @@ function capas(){const a=[];if($('#dpanel.big'))a.push(()=>{big=false;view()});[
 function sincAtras(){if(volviendo)return;const n=capas().length;try{if(n>hn){while(hn<n)history.pushState({c:++hn},'')}else if(n<hn){const d=hn-n;hn=n;volviendo=true;history.go(-d)}}catch(e){volviendo=false}}
 addEventListener('popstate',()=>{if(volviendo){volviendo=false;sincAtras();return}const c=capas();hn=Math.max(0,c.length-1);if(c.length)c[c.length-1]();setTimeout(sincAtras,60)});
 new MutationObserver(sincAtras).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-const VER='v2027-01-02b';$('#ver').textContent=VER;
+const VER='v2027-01-02c';$('#ver').textContent=VER;
 ['base','let'].forEach(k=>{if(AY[k])AY[k][1]+='<p><b>Contadores:</b> arriba de la lista se ve cuántos registros hay o se están mostrando según el filtro y la búsqueda. En los filtros de tipo, el número indica el total de cada uno.</p>'});
 $('#bp').hidden=!PRUEBA;$('#bps').onclick=salirPrueba;
 load();pintaTipos();view();
